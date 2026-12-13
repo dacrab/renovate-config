@@ -52,7 +52,6 @@
   ],
   "vulnerabilityAlerts": {
     "enabled": true,
-    "addLabels": ["security"],
-    "automerge": true
+    "addLabels": ["security"]
   }
 }

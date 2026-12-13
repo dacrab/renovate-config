@@ -23,7 +23,7 @@ Renovate's onboarding looks for `<owner>/renovate-config` and uses it as the def
 - Waits 3 days before proposing npm, crates.io, and PyPI releases (`security:minimumReleaseAgeNpm` via `config:best-practices`, plus `security:minimumReleaseAgeCrate` and `security:minimumReleaseAgePypi`), with the preset exemptions for lockfile maintenance, pin, and replacement updates. Digest updates are exempt because Renovate has no release timestamp for them.
 - Runs `go mod tidy` after Go module updates (scoped to the `gomod` manager).
 - Checks dependencies against osv.dev and lists OSV CVEs in the Dependency Dashboard.
-- Labels security PRs `security` in addition to `dependencies`, and automerges them once checks pass.
+- Labels security PRs `security` in addition to `dependencies`. Non-major security fixes automerge with the group once checks pass; major security fixes never automerge — like all majors, they wait for a manual merge. (Security PRs always skip the schedule and PR limits, so a major fix still opens immediately; it just isn't merged for you.)
 - Runs lockfile maintenance before 4am on Monday and automerges it.
 - Default schedule: Sunday before 6am Europe/Athens. Override per repo only if you need a different window.
 - Uses the semantic commit prefixes from `config:recommended` (`fix(deps):` / `chore(deps):`) and squash-merges.
@@ -53,34 +53,25 @@ Block a broken major instead of ignoring a package entirely:
 }
 ```
 
-Disable automerge for a repo without CI:
+Disable automerge for a repo without CI with the `no-ci` preset from this repo:
 
 ```json
 {
-  "extends": ["github>dacrab/renovate-config"],
-  "packageRules": [
-    {
-      "matchPackageNames": ["*"],
-      "automerge": false
-    }
-  ],
-  "lockFileMaintenance": {
-    "automerge": false
-  },
-  "vulnerabilityAlerts": {
-    "automerge": false
-  }
+  "extends": [
+    "github>dacrab/renovate-config",
+    "github>dacrab/renovate-config:no-ci"
+  ]
 }
 ```
 
-A top-level `"automerge": false` is not enough: the preset's package rules set `automerge: true` for non-major updates, and package rules win over top-level config.
+A top-level `"automerge": false` is not enough: the preset's package rules set `automerge: true` for non-major updates, and package rules win over top-level config. The `no-ci` preset therefore disables automerge in a package rule, plus for lockfile maintenance and security fixes. Currently used by `dacrab`, `streak`, and `dragon-blaze`.
 
 ## Validation
 
 CI runs `renovate-config-validator --no-global --strict default.json renovate.json` on every push and pull request. Run it locally with:
 
 ```sh
-npx --yes --package renovate@45 -- renovate-config-validator --no-global --strict default.json renovate.json
+npx --yes --package renovate@45 -- renovate-config-validator --no-global --strict default.json renovate.json no-ci.json
 ```
 
 To let the hosted Renovate app validate a config change before merging, push it to a branch named `renovate/reconfigure`.
