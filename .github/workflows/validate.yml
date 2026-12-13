@@ -24,4 +24,4 @@ jobs:
         with:
           node-version: 24
       - name: Validate presets
-        run: npx --yes --package renovate@44.192.2 -- renovate-config-validator --no-global --strict default.json renovate.json
+        run: npx --yes --package renovate@45 -- renovate-config-validator --no-global --strict default.json renovate.json

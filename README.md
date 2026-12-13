@@ -20,8 +20,8 @@ Renovate's onboarding looks for `<owner>/renovate-config` and uses it as the def
 - Extends `config:best-practices`: pins GitHub Actions and Docker digests, pins devDependencies, enables config migration, abandonment reporting, and weekly lockfile maintenance.
 - Groups minor/patch/pin/digest updates into one `all non-major dependencies` PR and automerges it once checks pass.
 - Requires approval in the Dependency Dashboard before opening major PRs, so they do not consume PR slots or CI time.
-- Waits 3 days before proposing npm and crates.io releases (`security:minimumReleaseAgeNpm` / `security:minimumReleaseAgeCrate`), with the preset exemptions for lockfile maintenance, pin, and replacement updates. Digest updates are exempt because Renovate has no release timestamp for them.
-- Keeps TypeScript on 6.x for repos that are still on 6.x, because Astro's checker requires it. Repos already on 7.x continue to get 7.x updates.
+- Waits 3 days before proposing npm, crates.io, and PyPI releases (`security:minimumReleaseAgeNpm` via `config:best-practices`, plus `security:minimumReleaseAgeCrate` and `security:minimumReleaseAgePypi`), with the preset exemptions for lockfile maintenance, pin, and replacement updates. Digest updates are exempt because Renovate has no release timestamp for them.
+- Runs `go mod tidy` after Go module updates (scoped to the `gomod` manager).
 - Checks dependencies against osv.dev and lists OSV CVEs in the Dependency Dashboard.
 - Labels security PRs `security` in addition to `dependencies`, and automerges them once checks pass.
 - Runs lockfile maintenance before 4am on Monday and automerges it.
@@ -80,7 +80,7 @@ A top-level `"automerge": false` is not enough: the preset's package rules set `
 CI runs `renovate-config-validator --no-global --strict default.json renovate.json` on every push and pull request. Run it locally with:
 
 ```sh
-npx --yes --package renovate@44.192.2 -- renovate-config-validator --no-global --strict default.json renovate.json
+npx --yes --package renovate@45 -- renovate-config-validator --no-global --strict default.json renovate.json
 ```
 
 To let the hosted Renovate app validate a config change before merging, push it to a branch named `renovate/reconfigure`.

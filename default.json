@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:best-practices",
-    "security:minimumReleaseAgeCrate"
+    "security:minimumReleaseAgeCrate",
+    "security:minimumReleaseAgePypi"
   ],
   "timezone": "Europe/Athens",
   "labels": ["dependencies"],
@@ -10,19 +11,18 @@
   "prConcurrentLimit": 5,
   "automergeStrategy": "squash",
   "platformAutomerge": false,
-  "dependencyDashboardOSVVulnerabilitySummary": "all",
+  "dependencyDashboard": {
+    "osvVulnerabilitySummary": "all"
+  },
   "osvVulnerabilityAlerts": true,
-  "postUpdateOptions": ["gomodTidy"],
   "lockFileMaintenance": {
     "automerge": true
   },
   "packageRules": [
     {
-      "description": "Keep TypeScript on 6.x while the repo is on 6.x: Astro's checker requires it. Repos already on 7.x keep getting 7.x updates.",
-      "matchDatasources": ["npm"],
-      "matchPackageNames": ["typescript"],
-      "matchCurrentVersion": "<7.0.0",
-      "allowedVersions": "^6.0.0"
+      "description": "Tidy go.mod after Go module updates",
+      "matchManagers": ["gomod"],
+      "postUpdateOptions": ["gomodTidy"]
     },
     {
       "description": "Keep the go directive on the latest patch release so standard library security fixes are picked up. rangeStrategy is resolved before updates are classified, so it cannot be combined with matchUpdateTypes.",
@@ -51,6 +51,7 @@
     }
   ],
   "vulnerabilityAlerts": {
+    "enabled": true,
     "addLabels": ["security"],
     "automerge": true
   }
